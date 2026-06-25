@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cronómetro de Entrenamiento</title>
     <style>
+        /* Agregado para evitar que el padding rompa el ancho en celulares */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #1e1e2f;
@@ -13,8 +18,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh; /* Cambiado a min-height por si hay scroll en móviles pequeños */
             margin: 0;
+            padding: 20px; /* Margen de seguridad */
         }
         .container {
             background-color: #2a2a40;
@@ -22,31 +28,41 @@
             border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             text-align: center;
-            width: 90%;
+            width: 100%; /* Ajustado para mejor control con el max-width */
             max-width: 400px;
         }
         .display {
             font-size: 4rem;
             font-weight: bold;
             margin: 20px 0;
-            color: #4CAF50; /* Verde para trabajo, cambiará a naranja para descanso */
+            color: #4CAF50;
         }
         .inputs {
             display: flex;
             justify-content: space-around;
+            flex-wrap: wrap; /* Permite que los inputs bajen a otra línea si no caben */
+            gap: 15px; /* Espaciado automático entre elementos */
             margin-bottom: 20px;
         }
         .input-group {
             display: flex;
             flex-direction: column;
+            align-items: center;
         }
         input {
-            width: 60px;
-            padding: 5px;
+            width: 70px; /* Un poco más anchos para que sea más fácil tocar en móviles */
+            padding: 8px;
             text-align: center;
             border-radius: 5px;
             border: none;
             margin-top: 5px;
+            font-size: 1rem;
+        }
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         button {
             background-color: #007BFF;
@@ -56,8 +72,9 @@
             font-size: 1.2rem;
             border-radius: 5px;
             cursor: pointer;
-            margin: 5px;
             transition: 0.3s;
+            flex-grow: 1; /* Hace que los botones abarquen el espacio disponible en móviles */
+            max-width: 150px;
         }
         button:hover {
             background-color: #0056b3;
@@ -67,6 +84,19 @@
             text-transform: uppercase;
             letter-spacing: 2px;
         }
+
+        /* MEDIA QUERY: Ajustes específicos para celulares de pantalla pequeña */
+        @media (max-width: 380px) {
+            .display {
+                font-size: 3rem; /* Achica el reloj para que no se corte */
+            }
+            .inputs {
+                gap: 10px;
+            }
+            #status {
+                font-size: 1.2rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -75,11 +105,11 @@
         <h2>Temporizador</h2>
         <div class="inputs">
             <div class="input-group">
-                <label>Trabajo (seg)</label>
+                <label>Trabajo (s)</label>
                 <input type="number" id="workTime" value="60">
             </div>
             <div class="input-group">
-                <label>Descanso (seg)</label>
+                <label>Descanso (s)</label>
                 <input type="number" id="restTime" value="30">
             </div>
             <div class="input-group">
@@ -91,7 +121,7 @@
         <div id="status">Listo</div>
         <div class="display" id="timer">00:00</div>
 
-        <div>
+        <div class="buttons-container">
             <button id="startBtn">Iniciar</button>
             <button id="stopBtn" style="background-color: #dc3545;">Detener</button>
         </div>
@@ -104,7 +134,6 @@
         let cyclesLeft = 0;
         let isRunning = false;
 
-        // Sonido de campana/timbre usando una URL pública
         const beepSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
 
         const timerDisplay = document.getElementById('timer');
@@ -159,7 +188,7 @@
                         } else {
                             clearInterval(timerInterval);
                             isRunning = false;
-                            statusDisplay.textContent = "¡Entrenamiento Completado!";
+                            statusDisplay.textContent = "¡Completado!";
                             timerDisplay.style.color = "#007BFF";
                             return;
                         }
